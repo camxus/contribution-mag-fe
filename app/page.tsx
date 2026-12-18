@@ -60,6 +60,7 @@ function HeroSlideshow({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [slideLoading, setSlideLoading] = useState(true);
 
   const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,11 +80,13 @@ function HeroSlideshow({
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
     setProgress(0);
+    setSlideLoading(true);
   };
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % images.length);
     setProgress(0);
+    setSlideLoading(true);
   };
 
   useEffect(() => {
@@ -130,13 +133,14 @@ function HeroSlideshow({
             decoding="async"
             width={currentImage.image.width}
             height={currentImage.image.height}
+            onLoad={() => setSlideLoading(false)}
             style={{ y, scale }}
             className="
               absolute inset-0 h-full w-full object-cover object-center
               saturate-[0.72]
             "
             initial={{ opacity: 0, scale: reduced ? 1 : 1.04 }}
-            animate={{ opacity: isLoading ? 0 : 1, scale: reduced ? 1 : 1.04 }}
+            animate={{ opacity: slideLoading ? 0 : 1, scale: reduced ? 1 : 1.04 }}
             exit={{ opacity: 0, scale: reduced ? 1 : 1.08 }}
             transition={{
               opacity: { duration: reduced ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] },
@@ -147,7 +151,7 @@ function HeroSlideshow({
       </div>
 
       <AnimatePresence>
-        {isLoading && (
+        {slideLoading && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
