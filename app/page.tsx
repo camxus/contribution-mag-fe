@@ -369,8 +369,18 @@ function VideoHeroSection({
   const reduced = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const playVideo = useCallback(() => videoRef.current?.play().catch(() => {}), []);
+  // helper: safely play video (iOS safe)
+  const playVideo = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      video.muted = true;
+      video.playsInline = true;
+      video.play().catch(() => {});
+    } catch {}
+  }, []);
 
+  // play once source/metadata is ready, and again when mute toggles
   useEffect(() => {
     playVideo();
   }, [isMuted, playVideo]);
@@ -426,6 +436,7 @@ function VideoHeroSection({
         muted={isMuted}
         playsInline
         poster={magazine.image.source_url}
+        preload="auto"
         onLoadedMetadata={playVideo}
         initial="hidden"
         whileInView="visible"
