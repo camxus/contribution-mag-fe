@@ -423,6 +423,7 @@ function VideoHeroSection({
         loop
         muted={isMuted}
         playsInline
+        poster={magazine.image.source_url}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
