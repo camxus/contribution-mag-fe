@@ -14,7 +14,9 @@ import {
   SiteFooter,
 } from "@/components/site-chrome";
 
-import { imageAlt, safeSlug, stories } from "@/lib/content";
+import { ResponsiveImage } from "@/components/responsive-image";
+
+import { imageAlt, safeSlug, stories, type WpImage } from "@/lib/content";
 import { useStory } from "@/hooks/use-content-query";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -24,10 +26,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /* -------------------------------------------------------------------------- */
 
 function StoryHeroImage({
-  src,
+  image,
   alt,
 }: {
-  src: string;
+  image: WpImage;
   alt: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,9 +57,14 @@ function StoryHeroImage({
       ref={ref}
       className="absolute inset-0 overflow-hidden bg-muted"
     >
-      <motion.img
-        src={src}
+      <ResponsiveImage
+        image={image}
         alt={alt}
+        sizes="100vw"
+        loading="eager"
+        decoding="async"
+        width={image.width}
+        height={image.height}
         style={{
           y,
           scale,
@@ -204,7 +211,7 @@ export default function StoryPage() {
         >
           {/* Featured image */}
           <StoryHeroImage
-            src={story.image}
+            image={story.image}
             alt={imageAlt(story.title)}
           />
 

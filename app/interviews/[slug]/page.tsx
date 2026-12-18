@@ -14,10 +14,13 @@ import {
   SiteFooter,
 } from "@/components/site-chrome";
 
+import { ResponsiveImage } from "@/components/responsive-image";
+
 import {
   imageAlt,
   interviews,
   safeSlug,
+  type WpImage,
 } from "@/lib/content";
 
 import { useInterview } from "@/hooks/use-content-query";
@@ -29,10 +32,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /* -------------------------------------------------------------------------- */
 
 function InterviewHeroImage({
-  src,
+  image,
   alt,
 }: {
-  src: string;
+  image: WpImage;
   alt: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -60,9 +63,14 @@ function InterviewHeroImage({
       ref={ref}
       className="absolute inset-0 overflow-hidden bg-muted"
     >
-      <motion.img
-        src={src}
+      <ResponsiveImage
+        image={image}
         alt={alt}
+        sizes="100vw"
+        loading="eager"
+        decoding="async"
+        width={image.width}
+        height={image.height}
         style={{
           y,
           scale,
@@ -71,19 +79,19 @@ function InterviewHeroImage({
           reduced
             ? false
             : {
-              opacity: 0,
-              scale: 1.08,
-              filter: "blur(10px)",
-            }
+                opacity: 0,
+                scale: 1.08,
+                filter: "blur(10px)",
+              }
         }
         animate={
           reduced
             ? undefined
             : {
-              opacity: 1,
-              scale: 1.02,
-              filter: "blur(0px)",
-            }
+                opacity: 1,
+                scale: 1.02,
+                filter: "blur(0px)",
+              }
         }
         transition={{
           duration: 1.2,
@@ -229,7 +237,7 @@ export default function InterviewPage() {
         >
           {/* Featured portrait */}
           <InterviewHeroImage
-            src={interview.image}
+            image={interview.image}
             alt={imageAlt(interview.name)}
           />
 

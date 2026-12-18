@@ -4,7 +4,8 @@ import { useParams } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { SiteFooter } from "@/components/site-chrome";
-import { imageAlt, magazines, safeSlug } from "@/lib/content";
+import { ResponsiveImage } from "@/components/responsive-image";
+import { imageAlt, magazines, safeSlug, type WpImage } from "@/lib/content";
 import { useMagazine } from "@/hooks/use-content-query";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -155,9 +156,14 @@ export default function MagazinePage() {
                 overflow-hidden
               "
             >
-              <img
-                src={magazine.image}
+              <ResponsiveImage
+                image={magazine.image}
                 alt={imageAlt(magazine.title)}
+                sizes="(max-width: 768px) 100vw, 680px"
+                loading="eager"
+                decoding="async"
+                width={magazine.image.width}
+                height={magazine.image.height}
                 className="
                   block
                   h-auto
@@ -268,10 +274,13 @@ export default function MagazinePage() {
                 </p>
                 <div className="grid grid-cols-2 gap-4">
                   {magazine.secondaryImages.map((image, index) => (
-                    <img
+                    <ResponsiveImage
                       key={index}
-                      src={image}
+                      image={image}
                       alt={`${magazine.title} - Additional view ${index + 1}`}
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      loading="lazy"
+                      decoding="async"
                       className="h-auto w-full object-cover"
                     />
                   ))}

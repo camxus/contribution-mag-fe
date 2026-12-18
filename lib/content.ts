@@ -5,7 +5,7 @@ export type Story = {
   category: string;
   author: string;
   date: string;
-  image: string;
+  image: WpImage;
   body: string[];
   content_html: string;
 };
@@ -15,7 +15,7 @@ export type Magazine = {
   issue: string;
   priceDigital: number;
   pricePrint: number;
-  image: string;
+  image: WpImage;
   videoUrl?: string;
   stripeBuyLinkDigital?: string;
   stripeBuyLinkPrint?: string;
@@ -28,11 +28,37 @@ export type Interview = {
   slug: string;
   name: string;
   role: string;
-  image: string;
+  image: WpImage;
   quote: string;
   body: string[];
   content_html: string;
 };
+
+/* -------------------------------------------------------------------------- */
+/* WordPress image data                                                       */
+/* -------------------------------------------------------------------------- */
+
+export interface WpImageSize {
+  source_url: string;
+  width: number;
+  height: number;
+  filesize?: number;
+  mime_type?: string;
+}
+
+export interface WpImage {
+  source_url: string;
+  alt_text: string;
+  sizes?: Record<string, WpImageSize>;
+  width?: number;
+  height?: number;
+}
+
+export const toWpImage = (source_url: string, alt_text = ""): WpImage => ({
+  source_url,
+  alt_text,
+  sizes: {},
+});
 
 export const stories: Story[] = [
   {
@@ -42,12 +68,14 @@ export const stories: Story[] = [
     category: "Culture",
     author: "Maya Okafor",
     date: "August 18, 2026",
-    image:
+    image: toWpImage(
       "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=85",
+    ),
     body: [
       "Every new beginning asks us to become both archivist and architect. We carry the useful pieces forward, then make room for something we could not have named before.",
       "Across studios, streets, and shared tables, a new generation is building with patience. Their work is less about reinvention than attention: to materials, to neighbors, and to the small decisions that add up.",
     ],
+    content_html: "",
   },
   {
     slug: "a-place-to-belong",
@@ -56,8 +84,9 @@ export const stories: Story[] = [
     category: "Community",
     author: "Jon Bell",
     date: "August 11, 2026",
-    image:
+    image: toWpImage(
       "https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=1200&q=85",
+    ),
     body: [
       "The best gathering places do more than hold people. They create the conditions for exchange, rehearsal, and a little productive friction.",
       "For the organizers behind these spaces, belonging is not a feeling to manufacture. It is a practice, repeated until a room starts to feel like yours.",
@@ -72,8 +101,9 @@ export const stories: Story[] = [
     category: "Culture",
     author: "Maya Okafor",
     date: "August 18, 2026",
-    image:
+    image: toWpImage(
       "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=85",
+    ),
     body: [
       "Every new beginning asks us to become both archivist and architect. We carry the useful pieces forward, then make room for something we could not have named before.",
       "Across studios, streets, and shared tables, a new generation is building with patience. Their work is less about reinvention than attention: to materials, to neighbors, and to the small decisions that add up.",
@@ -90,7 +120,7 @@ export const magazines: Magazine[] = [
     issue: "Issue 000",
     priceDigital: 40,
     pricePrint: 40,
-    image: "https://example.com/wp-content/uploads/2026/08/issue-000.jpg",
+    image: toWpImage("https://example.com/wp-content/uploads/2026/08/issue-000.jpg"),
     videoUrl: "https://example.com/wp-content/uploads/2026/08/issue-000.mp4",
     stripeBuyLinkDigital: "https://example.com/buy/digital",
     stripeBuyLinkPrint: "https://example.com/buy/print",
@@ -108,7 +138,9 @@ export const magazines: Magazine[] = [
     issue: "Issue 001",
     priceDigital: 40,
     pricePrint: 40,
-    image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=900&q=85",
+    image: toWpImage(
+      "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=900&q=85",
+    ),
     stripeBuyLinkDigital: "https://example.com/buy/digital",
     stripeBuyLinkPrint: "https://example.com/buy/print",
     soldOut: false,
@@ -119,7 +151,9 @@ export const magazines: Magazine[] = [
     issue: "Issue 002",
     priceDigital: 40,
     pricePrint: 40,
-    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=85",
+    image: toWpImage(
+      "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=85",
+    ),
     stripeBuyLinkDigital: "https://example.com/buy/digital",
     stripeBuyLinkPrint: "https://example.com/buy/print",
     soldOut: false,
@@ -130,7 +164,9 @@ export const magazines: Magazine[] = [
     issue: "Issue 003",
     priceDigital: 40,
     pricePrint: 40,
-    image: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=85",
+    image: toWpImage(
+      "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=900&q=85",
+    ),
     stripeBuyLinkDigital: "https://example.com/buy/digital",
     stripeBuyLinkPrint: "https://example.com/buy/print",
     soldOut: false,
@@ -142,8 +178,9 @@ export const interviews: Interview[] = [
     slug: "london-creative-director",
     name: "London",
     role: "Creative director",
-    image:
+    image: toWpImage(
       "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=85",
+    ),
     quote: "The work gets better when the room gets wider.",
     body: [
       "London makes images that feel like open doors. Their practice moves between fashion, music, and community without treating any of those worlds as separate.",
@@ -156,8 +193,9 @@ export const interviews: Interview[] = [
     slug: "libianca-singer",
     name: "Libianca",
     role: "Artist and songwriter",
-    image:
+    image: toWpImage(
       "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1200&q=85",
+    ),
     quote: "A voice is a home you can carry anywhere.",
     body: [
       "Libianca writes from the space between private feeling and public release. Her songs make the interior audible.",
@@ -237,8 +275,9 @@ export const mockImageNote = "Editorial mock image";
 export const detailFallback = {
   title: "Contribution Magazine",
   dek: "A new story is on its way.",
-  image:
+  image: toWpImage(
     "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=85",
+  ),
 };
 
 export const shopHref = "/magazine/issue-001-culture-unwrapped";
@@ -345,8 +384,9 @@ export const footerNewsletterLabel = "SIGN UP TO THE NEWSLETTER.";
 
 export const cityTimes = ["LONDON 15:25", "LAGOS 15:25", "NEW YORK 10:25"];
 
-export const heroImage =
-  "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=85";
+export const heroImage: WpImage = toWpImage(
+  "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1800&q=85",
+);
 
 export const currentIssue = magazines[0];
 

@@ -1,7 +1,6 @@
 
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -15,7 +14,9 @@ import {
   type Interview,
   type Magazine,
   type Story,
+  type WpImage,
 } from "@/lib/content";
+import { ResponsiveImage } from "@/components/responsive-image";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -33,7 +34,7 @@ function ListRow({
   eyebrow: string;
   title: string;
   description: string;
-  image: string;
+  image: WpImage;
   backgroundImage?: boolean;
 }) {
   return (
@@ -79,13 +80,12 @@ function ListRow({
             group-hover:opacity-100
           "
         >
-          <Image
-            src={image}
+          <ResponsiveImage
+            image={image}
             alt=""
-            fill
             sizes="100vw"
             className="
-              object-cover
+              absolute inset-0 h-full w-full object-cover
               scale-105
               transition-transform
               duration-1000
@@ -126,15 +126,12 @@ function ListRow({
             sm:w-24
           "
         >
-          <Image
-            src={image}
+          <ResponsiveImage
+            image={image}
             alt={imageAlt(title)}
-            placeholder="blur"
-            blurDataURL="/placeholder.svg"
-            fill
             sizes="(max-width: 640px) 80px, 96px"
             className="
-              object-cover
+              absolute inset-0 h-full w-full object-cover
               transition-transform
               duration-700
               ease-out

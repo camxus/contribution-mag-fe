@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { SiteFooter} from "@/components/site-chrome";
 import { StoryList, InterviewList, MagazineList } from "@/components/collection-list";
+import { ResponsiveImage } from "@/components/responsive-image";
 import { ContrastText } from "@/components/contrast-text";
 
 import {
@@ -36,6 +37,7 @@ import {
   noInterviewsLabel,
   noIssuesLabel,
   viewIssueLabel,
+  type WpImage,
 } from "@/lib/content";
 
 /* -------------------------------------------------------------------------- */
@@ -52,7 +54,7 @@ function HeroSlideshow({
   alt,
   isLoading,
 }: {
-  images: { desktop: string | null; mobile: string | null }[];
+  images: { image: WpImage }[];
   alt: string;
   isLoading: boolean;
 }) {
@@ -110,53 +112,38 @@ function HeroSlideshow({
   }, [currentIndex, images.length, reduced]);
 
   const currentImage = images[currentIndex];
-  const desktopSrc = currentImage?.desktop ?? null;
-  const mobileSrc = currentImage?.mobile ?? null;
 
-  if (!desktopSrc && !mobileSrc) {
+  if (!currentImage?.image) {
     return null;
   }
 
   return (
     <div ref={containerRef} className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0 z-0">
-        {desktopSrc && (
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.img
-              key={`desktop-${currentIndex}`}
-              src={desktopSrc}
-              alt={alt}
-              style={{ y, scale }}
-              initial={{ opacity: 0, scale: reduced ? 1 : 1.04 }}
-              animate={{ opacity: isLoading ? 0 : 1, scale: reduced ? 1 : 1.04 }}
-              exit={{ opacity: 0, scale: reduced ? 1 : 1.08 }}
-              transition={{
-                opacity: { duration: reduced ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] },
-                scale: { duration: reduced ? 0 : 1.5, ease: [0.16, 1, 0.3, 1] },
-              }}
-              className="absolute inset-0 hidden h-full w-full object-cover object-center saturate-[0.72] md:block"
-            />
-          </AnimatePresence>
-        )}
-
-        {mobileSrc && (
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.img
-              key={`mobile-${currentIndex}`}
-              src={mobileSrc}
-              alt={alt}
-              style={{ y, scale }}
-              initial={{ opacity: 0, scale: reduced ? 1 : 1.04 }}
-              animate={{ opacity: isLoading ? 0 : 1, scale: reduced ? 1 : 1.04 }}
-              exit={{ opacity: 0, scale: reduced ? 1 : 1.08 }}
-              transition={{
-                opacity: { duration: reduced ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] },
-                scale: { duration: reduced ? 0 : 1.5, ease: [0.16, 1, 0.3, 1] },
-              }}
-              className="absolute inset-0 block h-full w-full object-cover object-center saturate-[0.72] md:hidden"
-            />
-          </AnimatePresence>
-        )}
+        <AnimatePresence mode="sync" initial={false}>
+          <ResponsiveImage
+            key={`hero-${currentIndex}`}
+            image={currentImage.image}
+            sizes="100vw"
+            alt={currentImage.image.alt_text || alt}
+            loading="lazy"
+            decoding="async"
+            width={currentImage.image.width}
+            height={currentImage.image.height}
+            style={{ y, scale }}
+            className="
+              absolute inset-0 h-full w-full object-cover object-center
+              saturate-[0.72]
+            "
+            initial={{ opacity: 0, scale: reduced ? 1 : 1.04 }}
+            animate={{ opacity: isLoading ? 0 : 1, scale: reduced ? 1 : 1.04 }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 1.08 }}
+            transition={{
+              opacity: { duration: reduced ? 0 : 1.2, ease: [0.22, 1, 0.36, 1] },
+              scale: { duration: reduced ? 0 : 1.5, ease: [0.16, 1, 0.3, 1] },
+            }}
+          />
+        </AnimatePresence>
       </div>
 
       <AnimatePresence>
@@ -430,7 +417,7 @@ function VideoHeroSection({
         loop
         muted={isMuted}
         playsInline
-        poster={magazine.image}
+        poster={magazine.image.source_url}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
@@ -939,23 +926,14 @@ export default function Page() {
         <HeroSlideshow
           isLoading={isLoadingHeroImages}
           images={[
-            ...(heroQuery.data?.hero_image_url_desktop ||
-              heroQuery.data?.hero_image_url_mobile
-              ? [
-                {
-                  desktop: heroQuery.data.hero_image_url_desktop ?? null,
-                  mobile: heroQuery.data.hero_image_url_mobile ?? null,
-                },
-              ]
+            ...(heroQuery.data?.image
+              ? [{ image: heroQuery.data.image }]
               : []),
 
             ...(pageStories || [])
               .slice(0, 5)
-              .filter((story) => Boolean(story.image))
-              .map((story) => ({
-                desktop: story.image,
-                mobile: story.image,
-              })),
+              .filter((story) => Boolean(story.image.source_url))
+              .map((story) => ({ image: story.image })),
           ]}
           alt={imageAlt(pageFeaturedStory.title)}
         />
@@ -999,7 +977,7 @@ export default function Page() {
               md:hidden
             "
           >
-            <HeroContent src={pageStories?.[0].image || ""} />
+            <HeroContent src={pageStories?.[0].image.source_url || ""} />
           </div>
         )}
 
@@ -1020,7 +998,7 @@ export default function Page() {
               lg:bottom-[8vh]
             "
           >
-            <HeroContent src={pageStories?.[0].image || ""} />
+            <HeroContent src={pageStories?.[0].image.source_url || ""} />
           </div>
         )}
 
@@ -1301,9 +1279,14 @@ export default function Page() {
                   className="group block h-full"
                 >
                   <div className="relative h-full w-full overflow-hidden bg-muted">
-                    <img
-                      src={pageMagazine.image}
+                    <ResponsiveImage
+                      image={pageMagazine.image}
                       alt={imageAlt(pageMagazine.title)}
+                      sizes="(max-width: 768px) 100vw, 680px"
+                      loading="eager"
+                      decoding="async"
+                      width={pageMagazine.image.width}
+                      height={pageMagazine.image.height}
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                     />
                     <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/10" />
@@ -1399,9 +1382,14 @@ export default function Page() {
                         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                         className="relative aspect-[0.72] w-full overflow-hidden bg-muted"
                       >
-                        <motion.img
-                          src={pageMagazine.image}
+                        <ResponsiveImage
+                          image={pageMagazine.image}
                           alt={imageAlt(pageMagazine.title)}
+                          sizes="(max-width: 768px) 100vw, 680px"
+                          loading="eager"
+                          decoding="async"
+                          width={pageMagazine.image.width}
+                          height={pageMagazine.image.height}
                           initial={{ scale: 1.04 }}
                           whileInView={{ scale: 1 }}
                           viewport={{ once: true }}

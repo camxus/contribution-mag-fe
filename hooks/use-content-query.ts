@@ -11,6 +11,8 @@ import {
   type Story,
   heroImage,
   featuredStory,
+  type WpImage,
+  toWpImage,
 } from "@/lib/content";
 import { decode } from "he";
 
@@ -27,11 +29,19 @@ const text = (value: Rendered | undefined) => {
 
   return decode(raw);
 };
-const media = (item: any) =>
-  item?._embedded?.["wp:featuredmedia"]?.[0]?.source_url ||
-  item?.cover_image_url ||
-  item?.header_image_url ||
-  "";
+const media = (item: any): WpImage => {
+  const featured = item?._embedded?.["wp:featuredmedia"]?.[0];
+  if (featured) {
+    return {
+      source_url: featured.source_url || "",
+      alt_text: featured.alt_text || "",
+      sizes: featured.media_details?.sizes || {},
+      width: featured.media_details?.width,
+      height: featured.media_details?.height,
+    };
+  }
+  return toWpImage(item?.cover_image_url || item?.header_image_url || "");
+};
 
 /* -------------------------------------------------------------------------- */
 /* Mappers                                                                     */
@@ -118,8 +128,7 @@ export function useMagazines() {
   });
 }
 export type Hero = {
-  hero_image_url_desktop: string;
-  hero_image_url_mobile: string;
+  image: WpImage | null;
   featured_story: Story | null;
 };
 
@@ -128,8 +137,18 @@ export function useHero() {
     queryKey: ["hero"],
     queryFn: async () =>
       useMocks
-        ? { hero_image_url_desktop: heroImage, hero_image_url_mobile: heroImage, featured_story: featuredStory }
-        : getWp<Hero>("/contribution/v1/hero"),
+        ? { image: heroImage, featured_story: featuredStory }
+        : (async () => {
+            const raw = await getWp<any>("/contribution/v1/hero");
+            return {
+              image: raw.hero_image_url_desktop || raw.hero_image_url_mobile
+                ? toWpImage(
+                    raw.hero_image_url_desktop ?? raw.hero_image_url_mobile ?? "",
+                  )
+                : null,
+              featured_story: raw.featured_story ?? null,
+            };
+          })(),
   });
 }
 
