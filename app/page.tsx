@@ -9,7 +9,7 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { SiteFooter} from "@/components/site-chrome";
 import { StoryList, InterviewList, MagazineList } from "@/components/collection-list";
@@ -369,9 +369,11 @@ function VideoHeroSection({
   const reduced = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const playVideo = useCallback(() => videoRef.current?.play().catch(() => {}), []);
+
   useEffect(() => {
-    videoRef.current?.play().catch(() => {});
-  }, [isMuted]);
+    playVideo();
+  }, [isMuted, playVideo]);
 
   const reveal = {
     hidden: {
@@ -424,6 +426,7 @@ function VideoHeroSection({
         muted={isMuted}
         playsInline
         poster={magazine.image.source_url}
+        onLoadedMetadata={playVideo}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
