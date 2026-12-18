@@ -367,6 +367,11 @@ function VideoHeroSection({
 }) {
   const [isMuted, setIsMuted] = useState(true);
   const reduced = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    videoRef.current?.play().catch(() => {});
+  }, [isMuted]);
 
   const reveal = {
     hidden: {
@@ -413,11 +418,11 @@ function VideoHeroSection({
       {/* ------------------------------------------------------------------ */}
 
       <motion.video
+        ref={videoRef}
         autoPlay
         loop
         muted={isMuted}
         playsInline
-        poster={magazine.image.source_url}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
